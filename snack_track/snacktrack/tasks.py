@@ -2,19 +2,11 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, format_date, getdate, nowdate
 
-
-def get_snacktrack_manager_emails():
-	return frappe.db.sql(
-		"""
-		select distinct u.email
-		from `tabUser` u
-		inner join `tabHas Role` r on r.parent = u.name
-		where r.role = 'SnackTrack Manager'
-			and u.enabled = 1
-			and u.email is not null and u.email != ''
-		""",
-		as_dict=1,
-	)
+SNACKTRACK_NOTIFICATION_RECIPIENTS = [
+	"mishka.suthar@uvtechglobal.com",
+	"hiral.suthar@uvtechglobal.com",
+	"urvish.suthar@uvtechglobal.com",
+]
 
 
 def send_missing_log_reminder():
@@ -33,12 +25,8 @@ def send_missing_log_reminder():
 	if exists:
 		return
 
-	recipients = [row.email for row in get_snacktrack_manager_emails()]
-	if not recipients:
-		return
-
 	frappe.sendmail(
-		recipients=recipients,
+		recipients=SNACKTRACK_NOTIFICATION_RECIPIENTS,
 		subject=_("No Daily Refreshment Log recorded for {0}").format(format_date(today)),
 		message=_(
 			"No Daily Refreshment Log has been created for {0} yet. Please log today's order or "
@@ -81,10 +69,6 @@ def send_weekly_summary():
 			as_dict=1,
 		)
 
-	recipients = [row.email for row in get_snacktrack_manager_emails()]
-	if not recipients:
-		return
-
 	items_html = "".join(f"<li>{row.item} ({row.total_qty})</li>" for row in top_items) or "<li>No items ordered</li>"
 
 	message = f"""
@@ -98,7 +82,7 @@ def send_weekly_summary():
 	"""
 
 	frappe.sendmail(
-		recipients=recipients,
+		recipients=SNACKTRACK_NOTIFICATION_RECIPIENTS,
 		subject=_("SnackTrack Weekly Summary: {0} - {1}").format(
 			format_date(week_start), format_date(week_end)
 		),
