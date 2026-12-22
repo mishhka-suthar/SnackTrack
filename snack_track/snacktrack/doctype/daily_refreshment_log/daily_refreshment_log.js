@@ -49,6 +49,31 @@ function set_default_supplier(frm) {
 	});
 }
 
+function set_order_defaults(frm, fields) {
+	if (!frm.is_new()) {
+		return;
+	}
+	frappe.call({
+		method: `${DAILY_REFRESHMENT_LOG_METHOD_PATH}.get_order_defaults`,
+		args: { supplier: frm.doc.supplier },
+	}).then((r) => {
+		const defaults = r.message || {};
+		if (fields.includes("order_by") && !frm.doc.order_by) {
+			if (defaults.order_by) {
+				frm.set_value("order_by", defaults.order_by);
+			} else {
+				frappe.show_alert({
+					message: __("No active Employee is linked to your user, so Order By was left empty. Ask HR to set User ID on your Employee record."),
+					indicator: "orange",
+				}, 8);
+			}
+		}
+		if (fields.includes("contact")) {
+			frm.set_value("contact", defaults.contact || "");
+		}
+	});
+}
+
 function set_allowed_item_group(frm) {
 	frappe.call({ method: `${DAILY_REFRESHMENT_LOG_METHOD_PATH}.get_allowed_item_group` }).then((r) => {
 		frm.doc.__allowed_item_group = r.message;
@@ -222,6 +247,7 @@ frappe.ui.form.on("Daily Refreshment Log", {
 	onload(frm) {
 		set_default_supplier(frm);
 		set_allowed_item_group(frm);
+		set_order_defaults(frm, ["order_by"]);
 	},
 	refresh(frm) {
 		show_stats(frm);
@@ -231,6 +257,7 @@ frappe.ui.form.on("Daily Refreshment Log", {
 		setup_apply_template_button(frm);
 	},
 	supplier(frm) {
+		set_order_defaults(frm, ["contact"]);
 		set_item_filter(frm);
 		setup_copy_previous_day_button(frm);
 	},
@@ -249,6 +276,20 @@ frappe.ui.form.on("Daily Refreshment Log", {
 });
 
 frappe.ui.form.on("Daily Refreshment Item", {
+	item(frm, cdt, cdn) {
+		const row = locals[cdt][cdn];
+		if (!row.item) {
+			return;
+		}
+		frappe.call({
+			method: `${DAILY_REFRESHMENT_LOG_METHOD_PATH}.get_standard_buying_rate`,
+			args: { item_code: row.item },
+		}).then((r) => {
+			frappe.model.set_value(cdt, cdn, "rate", r.message || 0);
+			calculate_totals(frm);
+			show_stats(frm);
+		});
+	},
 	qty(frm) {
 		calculate_totals(frm);
 		show_stats(frm);

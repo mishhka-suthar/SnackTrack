@@ -11,6 +11,11 @@
   "lock_after_days",
   "buying_price_list",
   "notification_recipients",
+  "email_schedule_section",
+  "reminder_time",
+  "column_break_sched",
+  "summary_day",
+  "summary_time",
   "quick_add_section",
   "quick_add_items"
  ],
@@ -71,6 +76,36 @@
    "label": "Quick Add Items",
    "options": "SnackTrack Quick Add Item",
    "description": "Buttons shown above the item table on a Daily Refreshment Log."
+  },
+  {
+   "fieldname": "email_schedule_section",
+   "fieldtype": "Section Break",
+   "label": "Email Schedule",
+   "description": "Times use the site's time zone. Emails go out within the hour you pick."
+  },
+  {
+   "fieldname": "reminder_time",
+   "fieldtype": "Time",
+   "label": "Missing-Log Reminder Time",
+   "default": "16:00:00",
+   "description": "Weekday reminder if no log exists for today."
+  },
+  {
+   "fieldname": "column_break_sched",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "summary_day",
+   "fieldtype": "Select",
+   "label": "Weekly Summary Day",
+   "options": "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday\nSunday",
+   "default": "Monday"
+  },
+  {
+   "fieldname": "summary_time",
+   "fieldtype": "Time",
+   "label": "Weekly Summary Time",
+   "default": "09:00:00"
   }
  ],
  "index_web_pages_for_search": 1,

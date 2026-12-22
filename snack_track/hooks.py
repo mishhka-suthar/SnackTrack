@@ -47,7 +47,7 @@ add_to_apps_screen = [
 # ------------------
 
 # include js, css files in header of desk.html
-app_include_css = ["/assets/snack_track/css/snacktrack.css", "snacktrack.bundle.css"]
+app_include_css = "snacktrack.bundle.css"
 app_include_js = "snacktrack.bundle.js"
 
 # include js, css files in header of web template
@@ -172,14 +172,8 @@ app_include_js = "snacktrack.bundle.js"
 # ---------------
 
 scheduler_events = {
-	"cron": {
-		"0 16 * * 1-5": [
-			"snack_track.snacktrack.tasks.send_missing_log_reminder"
-		],
-		"0 9 * * 1": [
-			"snack_track.snacktrack.tasks.send_weekly_summary"
-		],
-	}
+	# Send times live in SnackTrack Settings; this checks once an hour whether anything is due.
+	"hourly": ["snack_track.snacktrack.tasks.run_scheduled_emails"],
 }
 
 # Testing

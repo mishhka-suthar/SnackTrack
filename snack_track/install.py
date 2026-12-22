@@ -17,7 +17,31 @@ def after_install():
 	if not frappe.db.get_single_value("SnackTrack Settings", "buying_price_list"):
 		if frappe.db.exists("Price List", "Standard Buying"):
 			frappe.db.set_single_value("SnackTrack Settings", "buying_price_list", "Standard Buying")
+	if not frappe.db.get_single_value("SnackTrack Settings", "lock_after_days"):
+		frappe.db.set_single_value("SnackTrack Settings", "lock_after_days", 7)
+	ensure_link_permissions()
 	seed_quick_add_items()
+
+
+LINK_ONLY_DOCTYPES = ("Supplier", "Employee")
+SNACKTRACK_ROLES = ("SnackTrack User", "SnackTrack Manager", "SnackTrack Viewer")
+
+
+def ensure_link_permissions():
+	"""Let SnackTrack roles pick a Supplier or Employee in a link field without being able to open those records.
+
+	Uses Frappe's 'select' permission, which allows link search only. Safe to run repeatedly.
+	"""
+	from frappe.permissions import add_permission, update_permission_property
+
+	for doctype in LINK_ONLY_DOCTYPES:
+		for role in SNACKTRACK_ROLES:
+			if not frappe.db.exists("Role", role):
+				continue
+			add_permission(doctype, role, 0)
+			update_permission_property(doctype, role, 0, "select", 1)
+			# add_permission creates a plain row; make sure it grants nothing beyond 'select'
+			update_permission_property(doctype, role, 0, "read", 0)
 
 
 DEFAULT_QUICK_ADD = ["Tea", "Coffee", "Sandwich", "Water"]

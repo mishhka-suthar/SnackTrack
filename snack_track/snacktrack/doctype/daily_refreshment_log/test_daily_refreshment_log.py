@@ -342,3 +342,205 @@ class TestPolicies(unittest.TestCase):
 		with patch.object(frappe, "sendmail") as sm, patch.object(tasks, "getdate", return_value=getdate("2021-06-09")):
 			tasks.send_weekly_summary()
 		self.assertEqual(sm.call_args.kwargs["recipients"], ["ok@example.com"])
+
+
+class TestOrderDefaultsAndReports(unittest.TestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+		self.supplier = make_supplier("ZZ Test Supplier").name
+		self.tea = make_item("ZZ-TEA").name
+
+	def tearDown(self):
+		frappe.set_user("Administrator")
+		frappe.db.rollback()
+
+	def _log_without_order_by(self):
+		doc = make_log(self.supplier, [(self.tea, 1, 10)], insert=False)
+		doc.order_by = None
+		return doc
+
+	def test_log_saves_without_an_employee(self):
+		doc = self._log_without_order_by()
+		with patch.object(drl, "_employee_for_user", return_value=None):
+			doc.insert(ignore_permissions=True)
+		self.assertFalse(doc.order_by)
+
+	def test_order_by_is_filled_from_the_users_employee(self):
+		doc = self._log_without_order_by()
+		with patch.object(drl, "_employee_for_user", return_value="EMP-TEST"):
+			doc.insert(ignore_permissions=True)
+		self.assertEqual(doc.order_by, "EMP-TEST")
+
+	def test_an_existing_order_by_is_not_overwritten(self):
+		doc = make_log(self.supplier, [(self.tea, 1, 10)], insert=False)
+		with patch.object(drl, "_employee_for_user", return_value="EMP-OTHER"):
+			doc.insert(ignore_permissions=True)
+		self.assertEqual(doc.order_by, "EMP-TEST")
+
+	def test_contact_is_filled_from_the_supplier(self):
+		doc = make_log(self.supplier, [(self.tea, 1, 10)], insert=False)
+		with patch.object(drl, "_supplier_contact", return_value="ZZ-CONTACT"):
+			doc.insert(ignore_permissions=True)
+		self.assertEqual(doc.contact, "ZZ-CONTACT")
+
+	def test_order_defaults_api_returns_both_values(self):
+		with patch.object(drl, "_employee_for_user", return_value="EMP-TEST"), patch.object(
+			drl, "_supplier_contact", return_value="ZZ-CONTACT"
+		):
+			self.assertEqual(
+				drl.get_order_defaults(self.supplier), {"order_by": "EMP-TEST", "contact": "ZZ-CONTACT"}
+			)
+
+	def test_default_date_comes_from_the_doctype_not_a_site_script(self):
+		fields = {f.fieldname: f for f in frappe.get_meta("Daily Refreshment Log").fields}
+		self.assertEqual(fields["date"].default, "Today")
+		self.assertFalse(fields["supplier"].default)
+		self.assertFalse(fields["order_by"].reqd)
+
+	def test_user_role_sees_only_their_own_logs_in_reports(self):
+		from snack_track.snacktrack.report.item_wise_consumption import item_wise_consumption as iwc
+		from snack_track.snacktrack.report.monthly_trend import monthly_trend as mt
+		from snack_track.snacktrack.report.top_10_items import top_10_items as t10
+		from snack_track.snacktrack.report.daily_refreshment_summary import daily_refreshment_summary as drs
+
+		make_log(self.supplier, [(self.tea, 2, 10)])  # owned by Administrator
+		email = "zz.snack.user@example.com"
+		frappe.get_doc(
+			{"doctype": "User", "email": email, "first_name": "ZZ", "send_welcome_email": 0,
+			 "roles": [{"role": "SnackTrack User"}]}
+		).insert(ignore_permissions=True)
+		filters = {"from_date": TEST_DATE, "to_date": TEST_DATE}
+
+		def counts():
+			return (
+				len(iwc.execute(dict(filters))[1]),
+				len(t10.execute(dict(filters))[1]),
+				len(mt.execute(dict(filters))[1]),
+				len(drs.execute(dict(filters))[1]),
+			)
+
+		frappe.set_user("Administrator")
+		self.assertTrue(all(counts()))
+		frappe.set_user(email)
+		self.assertEqual(counts(), (0, 0, 0, 0))
+
+	def test_viewer_role_sees_all_logs_in_reports(self):
+		from snack_track.snacktrack.report.item_wise_consumption import item_wise_consumption as iwc
+
+		make_log(self.supplier, [(self.tea, 2, 10)])
+		email = "zz.snack.viewer@example.com"
+		frappe.get_doc(
+			{"doctype": "User", "email": email, "first_name": "ZZ", "send_welcome_email": 0,
+			 "roles": [{"role": "SnackTrack Viewer"}]}
+		).insert(ignore_permissions=True)
+		frappe.set_user(email)
+		self.assertEqual(len(iwc.execute({"from_date": TEST_DATE, "to_date": TEST_DATE})[1]), 1)
+
+
+class TestPriceValidity(unittest.TestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+		self.item = make_item("ZZ-TEA").name
+		if not frappe.db.exists("Price List", "ZZ Dated Prices"):
+			frappe.get_doc({"doctype": "Price List", "price_list_name": "ZZ Dated Prices", "buying": 1,
+				"currency": frappe.db.get_default("currency") or "INR"}).insert(ignore_permissions=True)
+		frappe.db.set_single_value("SnackTrack Settings", "buying_price_list", "ZZ Dated Prices")
+
+	def tearDown(self):
+		frappe.db.set_single_value("SnackTrack Settings", "buying_price_list", None)
+		frappe.db.rollback()
+
+	def _price(self, rate, valid_from=None, valid_upto=None):
+		frappe.get_doc({"doctype": "Item Price", "item_code": self.item, "price_list": "ZZ Dated Prices",
+			"price_list_rate": rate, "buying": 1, "valid_from": valid_from, "valid_upto": valid_upto}
+		).insert(ignore_permissions=True)
+
+	def test_expired_price_is_ignored(self):
+		self._price(99, valid_from=add_days(nowdate(), -30), valid_upto=add_days(nowdate(), -1))
+		self.assertEqual(drl._current_rate(self.item), 0)
+
+	def test_future_price_is_ignored(self):
+		self._price(99, valid_from=add_days(nowdate(), 5))
+		self.assertEqual(drl._current_rate(self.item), 0)
+
+	def test_current_price_is_used_over_an_expired_one(self):
+		self._price(99, valid_from=add_days(nowdate(), -30), valid_upto=add_days(nowdate(), -1))
+		self._price(12, valid_from=add_days(nowdate(), -10))
+		self.assertEqual(drl._current_rate(self.item), 12)
+
+
+class TestEmailSchedule(unittest.TestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+		frappe.db.set_single_value("SnackTrack Settings", "reminder_time", "16:00:00")
+		frappe.db.set_single_value("SnackTrack Settings", "summary_day", "Monday")
+		frappe.db.set_single_value("SnackTrack Settings", "summary_time", "09:00:00")
+
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def _run(self, when):
+		from datetime import datetime
+
+		with patch("frappe.utils.now_datetime", return_value=datetime.fromisoformat(when)), patch.object(
+			tasks, "_once", return_value=True
+		), patch.object(tasks, "send_missing_log_reminder") as rem, patch.object(
+			tasks, "send_weekly_summary"
+		) as summ:
+			tasks.run_scheduled_emails()
+		return rem.called, summ.called
+
+	def test_reminder_goes_out_in_the_configured_hour_on_weekdays(self):
+		self.assertEqual(self._run("2026-12-22 16:20:00"), (True, False))  # Tuesday
+
+	def test_no_reminder_at_another_hour_or_on_weekends(self):
+		self.assertEqual(self._run("2026-12-22 15:20:00"), (False, False))
+		self.assertEqual(self._run("2026-12-26 16:20:00"), (False, False))  # Saturday
+
+	def test_changed_reminder_time_is_respected(self):
+		frappe.db.set_single_value("SnackTrack Settings", "reminder_time", "11:30:00")
+		self.assertEqual(self._run("2026-12-22 11:05:00"), (True, False))
+		self.assertEqual(self._run("2026-12-22 16:05:00"), (False, False))
+
+	def test_weekly_summary_follows_the_configured_day_and_time(self):
+		self.assertEqual(self._run("2026-12-21 09:10:00"), (False, True))  # Monday
+		self.assertEqual(self._run("2026-12-22 09:10:00"), (False, False))
+		frappe.db.set_single_value("SnackTrack Settings", "summary_day", "Friday")
+		self.assertEqual(self._run("2026-12-25 09:10:00"), (False, True))
+
+	def test_the_same_email_is_not_sent_twice_in_a_day(self):
+		key = "snacktrack_test_once_key"
+		frappe.cache().delete_value(key)
+		try:
+			self.assertTrue(tasks._once(key))
+			self.assertFalse(tasks._once(key))
+		finally:
+			frappe.cache().delete_value(key)
+
+	def test_scheduler_hook_is_hourly(self):
+		hooks = frappe.get_hooks("scheduler_events", app_name="snack_track")
+		self.assertIn("snack_track.snacktrack.tasks.run_scheduled_emails", hooks.get("hourly", []))
+		self.assertFalse(hooks.get("cron"))
+
+
+class TestLinkLookups(unittest.TestCase):
+	def tearDown(self):
+		frappe.set_user("Administrator")
+		frappe.db.rollback()
+
+	def test_snacktrack_roles_can_search_suppliers_and_employees_but_not_open_them(self):
+		from frappe.desk.search import search_link
+		from snack_track.install import ensure_link_permissions
+
+		frappe.set_user("Administrator")
+		ensure_link_permissions()
+		ensure_link_permissions()  # safe to repeat
+		make_supplier("ZZ Lookup Supplier")
+		email = "zz.lookup@example.com"
+		frappe.get_doc({"doctype": "User", "email": email, "first_name": "ZZ", "send_welcome_email": 0,
+			"roles": [{"role": "SnackTrack User"}]}).insert(ignore_permissions=True)
+		frappe.clear_cache()
+		frappe.set_user(email)
+		for doctype in ("Supplier", "Employee"):
+			self.assertTrue(search_link(doctype, "", page_length=5), doctype)
+			self.assertFalse(frappe.has_permission(doctype, "read"), doctype)

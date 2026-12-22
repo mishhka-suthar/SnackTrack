@@ -10,6 +10,7 @@ from frappe.utils.nestedset import get_descendants_of
 
 class DailyRefreshmentLog(Document):
 	def validate(self):
+		self.set_order_defaults()
 		self.validate_lock()
 		self.validate_entries()
 		self.calculate_totals()
@@ -17,6 +18,13 @@ class DailyRefreshmentLog(Document):
 		self.warn_on_zero_amount()
 		self.validate_allowed_item_group()
 		self.warn_if_over_budget()
+
+	def set_order_defaults(self):
+		"""Fill Order By and Contact when empty, so logs created through the API or import work too."""
+		if not self.order_by:
+			self.order_by = _employee_for_user()
+		if self.supplier and not self.contact:
+			self.contact = _supplier_contact(self.supplier)
 
 	def validate_lock(self):
 		days = cint(frappe.db.get_single_value("SnackTrack Settings", "lock_after_days"))
@@ -177,11 +185,14 @@ def _current_rate(item_code):
 		where item_code = %(item_code)s
 			and price_list = %(price_list)s
 			and buying = 1
+			and (valid_from is null or valid_from <= %(today)s)
+			and (valid_upto is null or valid_upto >= %(today)s)
 		order by valid_from desc
 		limit 1
 		""",
 		{
 			"item_code": item_code,
+			"today": nowdate(),
 			"price_list": frappe.db.get_single_value("SnackTrack Settings", "buying_price_list")
 			or "Standard Buying",
 		},
@@ -263,3 +274,22 @@ def get_quick_add_items():
 		order_by="idx",
 	)
 	return [{"label": r.label, "keyword": r.keyword or r.label} for r in rows]
+
+
+def _employee_for_user(user=None):
+	return frappe.db.get_value("Employee", {"user_id": user or frappe.session.user, "status": "Active"}, "name")
+
+
+def _supplier_contact(supplier):
+	return frappe.db.get_value(
+		"Dynamic Link",
+		{"link_doctype": "Supplier", "link_name": supplier, "parenttype": "Contact"},
+		"parent",
+	)
+
+
+@frappe.whitelist()
+def get_order_defaults(supplier=None):
+	"""Order By (the user's own Employee) and the supplier's Contact, for a new log."""
+	frappe.has_permission("Daily Refreshment Log", "read", throw=True)
+	return {"order_by": _employee_for_user(), "contact": _supplier_contact(supplier) if supplier else None}

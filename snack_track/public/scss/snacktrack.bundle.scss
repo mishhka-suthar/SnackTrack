@@ -163,7 +163,10 @@ body.snacktrack-ui .widget.quick-list-widget-box .quick-list-item:hover { backgr
 @media (max-width: 767px) { body.snacktrack-ui .st-hero { font-size: 21px; padding: 18px 18px 26px; } }
 @media (prefers-reduced-motion: reduce) { body.snacktrack-ui .btn, body.snacktrack-ui .es-button, body.snacktrack-ui .widget { transition: none !important; transform: none !important; } }
 
-/* ---- active sidebar item: icon in bright green so it stays visible on the mustard row ---- */
+/* ---- SnackTrack sidebar icon (replaces the old orange rule, which was invisible on the mustard active row) ---- */
+body.snacktrack-ui .sidebar-item-container[item-name="SnackTrack"] .sidebar-item-icon { color: var(--sn-teal); }
+
+/* ---- active sidebar item: icon in green so it stays visible on the mustard row ---- */
 body.snacktrack-ui .body-sidebar .active-sidebar .item-anchor .sidebar-item-icon,
 body.snacktrack-ui .body-sidebar .active-sidebar .item-anchor .sidebar-item-icon svg,
 body.snacktrack-ui .body-sidebar .active-sidebar .item-anchor .icon {

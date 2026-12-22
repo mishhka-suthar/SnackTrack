@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
+from snack_track.snacktrack.utils import restricted_owner
 from frappe import _
 from frappe.utils import date_diff
 
@@ -40,6 +41,10 @@ def get_data(filters):
 
 	if filters.get("supplier"):
 		query = query.where(log.supplier == filters.get("supplier"))
+
+	owner = restricted_owner()
+	if owner:
+		query = query.where(log.owner == owner)
 
 	logs = query.run(as_dict=True)
 	if not logs:

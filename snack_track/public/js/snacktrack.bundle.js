@@ -3,7 +3,7 @@
 (function () {
 	const DOCTYPES = ["Daily Refreshment Log", "Refreshment Order Template", "SnackTrack Settings", "SnackTrack Quick Add Item"];
 	function sync() {
-		const r = frappe.get_route ? frappe.get_route() : [];
+		const r = (frappe.get_route && frappe.get_route()) || [];
 		const on = (r[0] === "Workspaces" && /^snacktrack$/i.test(r[1] || "")) ||
 			((r[0] === "Form" || r[0] === "List" || r[0] === "Report") && DOCTYPES.includes(r[1])) ||
 			(r[0] === "query-report" && /refreshment|item-wise|monthly trend|top 10/i.test(r[1] || ""));

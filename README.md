@@ -59,6 +59,11 @@ Installing creates the three roles, a "SnackTrack Item Group" field on Supplier,
 | SnackTrack Manager | full | full | read, write | yes |
 | SnackTrack Viewer | read | none | none | yes |
 
+Notes:
+- Reports show a SnackTrack User only their own logs. Managers, Viewers and System Manager see all logs.
+- The quick-add search, price lookup and supplier item group read Item, Item Price and Supplier data on the user's behalf, so a SnackTrack User does not need access to those doctypes. Only item names and buying prices are returned.
+- New installs lock logs 7 days after their date (SnackTrack Settings, Lock Logs After). Set it to 0 to allow edits at any time.
+
 ## Tests
 
 ```bash

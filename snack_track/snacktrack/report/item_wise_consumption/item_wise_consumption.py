@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
+from snack_track.snacktrack.utils import restricted_owner
 from frappe import _
 
 
@@ -26,6 +27,11 @@ def get_data(filters):
 	if filters.get("supplier"):
 		conditions += " and log.supplier = %(supplier)s"
 		values["supplier"] = filters.get("supplier")
+
+	owner = restricted_owner()
+	if owner:
+		conditions += " and log.owner = %(owner)s"
+		values["owner"] = owner
 
 	return frappe.db.sql(
 		f"""

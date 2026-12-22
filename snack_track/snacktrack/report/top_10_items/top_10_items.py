@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
+from snack_track.snacktrack.utils import restricted_owner
 from frappe import _
 
 
@@ -23,6 +24,11 @@ def get_data(filters):
 		conditions += " and log.date between %(from_date)s and %(to_date)s"
 		values["from_date"] = filters.get("from_date")
 		values["to_date"] = filters.get("to_date")
+
+	owner = restricted_owner()
+	if owner:
+		conditions += " and log.owner = %(owner)s"
+		values["owner"] = owner
 
 	rows = frappe.db.sql(
 		f"""
