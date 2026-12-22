@@ -4,16 +4,65 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import flt, get_link_to_form
+from frappe.utils import add_days, cint, flt, get_first_day, get_last_day, get_link_to_form, getdate, nowdate
 from frappe.utils.nestedset import get_descendants_of
 
 
 class DailyRefreshmentLog(Document):
 	def validate(self):
+		self.validate_lock()
+		self.validate_entries()
 		self.calculate_totals()
 		self.check_duplicate_log()
 		self.warn_on_zero_amount()
 		self.validate_allowed_item_group()
+		self.warn_if_over_budget()
+
+	def validate_lock(self):
+		days = cint(frappe.db.get_single_value("SnackTrack Settings", "lock_after_days"))
+		if not days or self.is_new():
+			return
+		old_date = self.get_doc_before_save().date if self.get_doc_before_save() else self.date
+		if getdate(old_date) < getdate(add_days(nowdate(), -days)):
+			if not ({"System Manager", "SnackTrack Manager"} & set(frappe.get_roles())):
+				frappe.throw(_("This log is older than {0} days and is locked. Ask a SnackTrack Manager to change it.").format(days))
+
+	def warn_if_over_budget(self):
+		budget = flt(frappe.db.get_single_value("SnackTrack Settings", "monthly_budget"))
+		if not budget:
+			return
+		d = getdate(self.date)
+		others = flt(frappe.db.sql(
+			"""select sum(total_amount) from `tabDaily Refreshment Log`
+			where date between %s and %s and name != %s""",
+			(get_first_day(d), get_last_day(d), self.name or ""),
+		)[0][0])
+		used = others + flt(self.total_amount)
+		if used > budget:
+			frappe.msgprint(
+				_("This month's spend ({0}) is over the monthly budget ({1}).").format(
+					frappe.utils.fmt_money(used), frappe.utils.fmt_money(budget)
+				),
+				indicator="orange",
+				alert=True,
+			)
+
+	def validate_entries(self):
+		if getdate(self.date) > getdate(nowdate()):
+			frappe.throw(_("Date cannot be in the future."))
+
+		if not self.items:
+			frappe.throw(_("Add at least one item to the log."))
+
+		seen = set()
+		for row in self.items:
+			if flt(row.qty) <= 0:
+				frappe.throw(_("Row #{0}: Quantity must be greater than 0.").format(row.idx))
+			if flt(row.rate) < 0:
+				frappe.throw(_("Row #{0}: Rate cannot be negative.").format(row.idx))
+			if row.item in seen:
+				frappe.throw(_("Row #{0}: Item {1} is already listed. Increase its quantity instead.").format(row.idx, row.item))
+			seen.add(row.item)
 
 	def calculate_totals(self):
 		total_qty = 0
@@ -28,6 +77,8 @@ class DailyRefreshmentLog(Document):
 		self.total_amount = total_amount
 
 	def check_duplicate_log(self):
+		if frappe.db.get_single_value("SnackTrack Settings", "allow_multiple_logs"):
+			return
 		existing = frappe.db.sql(
 			"""
 			select name
@@ -82,33 +133,58 @@ class DailyRefreshmentLog(Document):
 
 @frappe.whitelist()
 def search_items_by_keyword(keyword):
+	frappe.has_permission("Daily Refreshment Log", "read", throw=True)
+	keyword = (keyword or "").replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+	allowed = frappe.db.get_single_value("SnackTrack Settings", "allowed_item_group")
+	group_clause = ""
+	params = {"kw": f"%{keyword}%"}
+	if allowed:
+		params["groups"] = tuple({allowed, *get_descendants_of("Item Group", allowed)})
+		group_clause = "and item_group in %(groups)s"
 	return frappe.db.sql(
-		"""
+		f"""
 		select name, item_name
 		from `tabItem`
 		where disabled = 0
+			{group_clause}
 			and (item_name like %(kw)s or name like %(kw)s or item_group like %(kw)s)
 		order by item_name
 		limit 20
 		""",
-		{"kw": f"%{keyword}%"},
+		params,
 		as_dict=1,
 	)
 
 
 @frappe.whitelist()
 def get_standard_buying_rate(item_code):
+	frappe.has_permission("Daily Refreshment Log", "read", throw=True)
+	return _current_rate(item_code)
+
+
+def _current_rows(rows):
+	"""Use today's buying price for copied rows; keep the stored rate when none exists."""
+	for r in rows:
+		r["rate"] = _current_rate(r["item"]) or flt(r.get("rate"))
+	return rows
+
+
+def _current_rate(item_code):
 	rate = frappe.db.sql(
 		"""
 		select price_list_rate
 		from `tabItem Price`
 		where item_code = %(item_code)s
-			and price_list = 'Standard Buying'
+			and price_list = %(price_list)s
 			and buying = 1
 		order by valid_from desc
 		limit 1
 		""",
-		{"item_code": item_code},
+		{
+			"item_code": item_code,
+			"price_list": frappe.db.get_single_value("SnackTrack Settings", "buying_price_list")
+			or "Standard Buying",
+		},
 		as_dict=1,
 	)
 	return flt(rate[0].price_list_rate) if rate else 0
@@ -116,6 +192,7 @@ def get_standard_buying_rate(item_code):
 
 @frappe.whitelist()
 def get_previous_day_items(supplier, current_log=None):
+	frappe.has_permission("Daily Refreshment Log", "read", throw=True)
 	condition = "and name != %(current_log)s" if current_log else ""
 	previous_log = frappe.db.sql(
 		f"""
@@ -124,16 +201,17 @@ def get_previous_day_items(supplier, current_log=None):
 		where supplier = %(supplier)s
 			{condition}
 		order by date desc, creation desc
-		limit 1
+		limit 20
 		""",
 		{"supplier": supplier, "current_log": current_log},
 		as_dict=1,
 	)
 
+	previous_log = [l for l in previous_log if frappe.has_permission("Daily Refreshment Log", "read", doc=l.name)]
 	if not previous_log:
 		return []
 
-	return frappe.db.sql(
+	return _current_rows(frappe.db.sql(
 		"""
 		select item, qty, rate
 		from `tabDaily Refreshment Item`
@@ -142,12 +220,14 @@ def get_previous_day_items(supplier, current_log=None):
 		""",
 		{"parent": previous_log[0].name},
 		as_dict=1,
-	)
+	))
 
 
 @frappe.whitelist()
 def get_template_items(template):
-	return frappe.db.sql(
+	frappe.has_permission("Daily Refreshment Log", "read", throw=True)
+	frappe.has_permission("Refreshment Order Template", "read", doc=template, throw=True)
+	return _current_rows(frappe.db.sql(
 		"""
 		select item, qty, rate
 		from `tabRefreshment Order Template Item`
@@ -156,4 +236,30 @@ def get_template_items(template):
 		""",
 		{"parent": template},
 		as_dict=1,
+	))
+
+
+@frappe.whitelist()
+def get_allowed_item_group():
+	"""Item group filter for the log form, readable by every SnackTrack role."""
+	frappe.has_permission("Daily Refreshment Log", "read", throw=True)
+	return frappe.db.get_single_value("SnackTrack Settings", "allowed_item_group")
+
+
+@frappe.whitelist()
+def get_supplier_item_group(supplier):
+	frappe.has_permission("Daily Refreshment Log", "read", throw=True)
+	return frappe.db.get_value("Supplier", supplier, "snacktrack_item_group")
+
+
+@frappe.whitelist()
+def get_quick_add_items():
+	"""Quick-add button labels and search keywords from SnackTrack Settings."""
+	frappe.has_permission("Daily Refreshment Log", "read", throw=True)
+	rows = frappe.get_all(
+		"SnackTrack Quick Add Item",
+		filters={"parent": "SnackTrack Settings", "parenttype": "SnackTrack Settings"},
+		fields=["label", "keyword"],
+		order_by="idx",
 	)
+	return [{"label": r.label, "keyword": r.keyword or r.label} for r in rows]

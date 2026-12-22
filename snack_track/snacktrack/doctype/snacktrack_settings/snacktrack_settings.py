@@ -7,11 +7,17 @@ from frappe.utils import flt, get_first_day, get_last_day, nowdate
 
 
 class SnackTrackSettings(Document):
-	pass
+	def validate(self):
+		from snack_track.snacktrack.tasks import get_invalid_recipients
+
+		bad = get_invalid_recipients(self.notification_recipients or '')
+		if bad:
+			frappe.throw(frappe._("Invalid email address in Notification Recipients: {0}").format(", ".join(bad)))
 
 
 @frappe.whitelist()
 def get_default_supplier():
+	frappe.has_permission("Daily Refreshment Log", "create", throw=True)
 	supplier = frappe.db.get_single_value("SnackTrack Settings", "default_supplier")
 	if supplier and frappe.db.exists("Supplier", supplier):
 		return supplier
@@ -20,6 +26,7 @@ def get_default_supplier():
 
 @frappe.whitelist()
 def get_budget_status():
+	frappe.has_permission("SnackTrack Settings", "read", throw=True)
 	settings = frappe.get_single("SnackTrack Settings")
 	month_start = get_first_day(nowdate())
 	month_end = get_last_day(nowdate())
@@ -42,3 +49,21 @@ def get_budget_status():
 		"used": used,
 		"remaining": budget - used,
 	}
+
+
+@frappe.whitelist()
+def send_test_email():
+	"""Send a short test message to the configured notification recipients."""
+	frappe.only_for(("System Manager", "SnackTrack Manager"))
+	from snack_track.snacktrack.tasks import get_notification_recipients
+
+	recipients = get_notification_recipients()
+	if not recipients:
+		frappe.throw(frappe._("Add at least one email address under Notification Recipients first."))
+	frappe.sendmail(
+		recipients=recipients,
+		subject=frappe._("SnackTrack test email"),
+		message=frappe._("This is a test message from SnackTrack. Reminders and summaries will reach this address."),
+		now=True,
+	)
+	return len(recipients)

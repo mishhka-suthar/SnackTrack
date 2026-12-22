@@ -1,0 +1,171 @@
+/* SnackTrack: retro diner design system. Every rule is scoped to body.snacktrack-ui, which the app bundle
+   sets only on SnackTrack screens, so ERPNext and other apps are never restyled.
+   Palette: espresso ink, cream paper, tomato red, mustard, orange and avocado teal. Signature: 2px ink
+   outlines, hard offset shadows that "press" on click, serif headings and a striped awning band. */
+
+@font-face { font-family: "Manrope"; font-weight: 400; font-display: swap; src: url("/assets/snack_track/fonts/Manrope-400.ttf") format("truetype"); }
+@font-face { font-family: "Manrope"; font-weight: 500; font-display: swap; src: url("/assets/snack_track/fonts/Manrope-500.ttf") format("truetype"); }
+@font-face { font-family: "Manrope"; font-weight: 700; font-display: swap; src: url("/assets/snack_track/fonts/Manrope-700.ttf") format("truetype"); }
+@font-face { font-family: "Manrope"; font-weight: 800; font-display: swap; src: url("/assets/snack_track/fonts/Manrope-800.ttf") format("truetype"); }
+@font-face { font-family: "Playfair Display"; font-weight: 600; font-display: swap; src: url("/assets/snack_track/fonts/PlayfairDisplay-600.ttf") format("truetype"); }
+@font-face { font-family: "Dancing Script"; font-weight: 600; font-display: swap; src: url("/assets/snack_track/fonts/DancingScript-600.ttf") format("truetype"); }
+
+body.snacktrack-ui {
+	--sn-ink: #3b2314;
+	--sn-paper: #f1e3bf;
+	--sn-card: #fbf3dc;
+	--sn-card-2: #f6e9c8;
+	--sn-tomato: #bc4d39;
+	--sn-tomato-dk: #9b3d2b;
+	--sn-mustard: #d5a039;
+	--sn-orange: #d27c2d;
+	--sn-teal: #35776f;
+	--sn-hover: #f6e4ad;
+	--sn-line: #5a4030;
+	--sn-soft: #d9c391;
+	--sn-radius: 6px;
+	--sn-hard: 2px 2px 0 var(--sn-ink);
+	--sn-hard-lg: 4px 4px 0 var(--sn-ink);
+	--sn-font: "Manrope", system-ui, sans-serif;
+	--sn-display: "Playfair Display", Georgia, serif;
+	--sn-script: "Dancing Script", cursive;
+
+	--bg-color: var(--sn-paper); --fg-color: var(--sn-card); --card-bg: var(--sn-card); --modal-bg: var(--sn-card);
+	--control-bg: #fffaf0; --navbar-bg: var(--sn-card); --text-color: var(--sn-ink); --heading-color: var(--sn-ink);
+	--border-color: var(--sn-soft); --dark-border-color: var(--sn-ink);
+	--btn-primary: var(--sn-tomato); --primary: var(--sn-tomato); --primary-color: var(--sn-tomato);
+	--btn-default-bg: var(--sn-card); --btn-default-hover-bg: var(--sn-hover);
+	--subtle-accent: var(--sn-card-2); --subtle-fg: var(--sn-card-2); --fg-hover-color: var(--sn-hover);
+	--sidebar-select-color: var(--sn-hover); --text-muted: #7a5a3e;
+	--shadow-sm: 1px 1px 0 var(--sn-ink); --shadow-base: var(--sn-hard);
+	font-family: var(--sn-font);
+}
+[data-theme="dark"] body.snacktrack-ui {
+	--sn-ink: #f3e3bd; --sn-paper: #20130b; --sn-card: #2f1d12; --sn-card-2: #3a2517; --sn-hover: #4a3017;
+	--sn-line: #c9a96a; --sn-soft: #5a3d24; --sn-tomato: #e0583b; --sn-tomato-dk: #c8452d; --sn-mustard: #f0b43a;
+	--sn-orange: #f08b2e; --sn-teal: #4cb3a5;
+	--sn-hard: 3px 3px 0 #000; --sn-hard-lg: 5px 5px 0 #000;
+	--bg-color: #20130b; --fg-color: #2f1d12; --card-bg: #2f1d12; --modal-bg: #2f1d12; --control-bg: #24160d; --navbar-bg: #2f1d12;
+	--border-color: #5a3d24; --dark-border-color: #c9a96a; --btn-default-bg: #3a2517; --btn-default-hover-bg: #4a3017;
+	--text-muted: #d2b88c; --shadow-sm: 2px 2px 0 #000; --shadow-base: 3px 3px 0 #000;
+}
+
+/* ---- page: warm paper with a faint halftone ---- */
+body.snacktrack-ui { background-color: var(--sn-paper); background-image: radial-gradient(rgba(59, 35, 20, 0.05) 1px, transparent 1.4px); background-size: 14px 14px; }
+[data-theme="dark"] body.snacktrack-ui { background-image: radial-gradient(rgba(243, 227, 189, 0.05) 1px, transparent 1.4px); }
+body.snacktrack-ui .page-head { background: var(--sn-card); border-bottom: 1.5px solid var(--sn-line); box-shadow: none; }
+body.snacktrack-ui .page-title .title-text, body.snacktrack-ui .page-title h1 { font-family: var(--sn-display); font-weight: 600; font-size: 22px; letter-spacing: 0.01em; color: var(--sn-ink); }
+
+/* ---- buttons: outlined, hard shadow, they press down ---- */
+body.snacktrack-ui .btn, body.snacktrack-ui .es-button {
+	font-family: var(--sn-font); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; font-size: 11.5px;
+	border: 1.5px solid var(--sn-line); border-radius: var(--sn-radius); box-shadow: 2px 2px 0 var(--sn-line);
+	background: var(--sn-card); color: var(--sn-ink); height: 34px; padding: 0 14px;
+	transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+body.snacktrack-ui .btn:hover, body.snacktrack-ui .es-button:hover { background: var(--sn-hover); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--sn-line); }
+body.snacktrack-ui .btn:active, body.snacktrack-ui .es-button:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--sn-line); }
+body.snacktrack-ui .btn:focus-visible, body.snacktrack-ui .es-button:focus-visible { outline: 3px solid var(--sn-mustard); outline-offset: 2px; }
+html body.snacktrack-ui .btn-primary, html body.snacktrack-ui .btn-primary-dark, html body.snacktrack-ui .primary-action, html body.snacktrack-ui .es-button[data-variant="solid"] {
+	background: var(--sn-tomato) !important; color: #fff8e6 !important; border: 1.5px solid var(--sn-line) !important;
+}
+html body.snacktrack-ui .btn-primary:hover, html body.snacktrack-ui .primary-action:hover, html body.snacktrack-ui .es-button[data-variant="solid"]:hover { background: var(--sn-tomato-dk) !important; }
+html body.snacktrack-ui .btn-danger { background: #8e1f12 !important; color: #fff8e6 !important; border: 1.5px solid var(--sn-line) !important; }
+body.snacktrack-ui .btn:disabled, body.snacktrack-ui .btn.disabled { opacity: 0.5; transform: none; box-shadow: none; }
+html body.snacktrack-ui .btn-icon, html body.snacktrack-ui .icon-btn, html body.snacktrack-ui .menu-btn-group .btn,
+html body.snacktrack-ui .prev-doc, html body.snacktrack-ui .next-doc, html body.snacktrack-ui .list-refresh-btn { width: 34px; padding: 0; border-radius: 50%; }
+body.snacktrack-ui .btn svg, body.snacktrack-ui .btn .icon, body.snacktrack-ui .es-button svg { stroke: currentColor; }
+body.snacktrack-ui .dropdown-menu { background: var(--sn-card); border: 1.5px solid var(--sn-line); border-radius: var(--sn-radius); box-shadow: var(--sn-hard); padding: 4px; }
+body.snacktrack-ui .dropdown-menu .dropdown-item { border-radius: 4px; font-weight: 600; color: var(--sn-ink); }
+body.snacktrack-ui .dropdown-menu .dropdown-item:hover { background: var(--sn-mustard); color: #2b1a0e; }
+
+/* ---- inputs ---- */
+body.snacktrack-ui .form-control, body.snacktrack-ui .input-with-feedback { background: #fffaf0; border: 1.5px solid var(--sn-soft); border-radius: var(--sn-radius); color: var(--sn-ink); }
+[data-theme="dark"] body.snacktrack-ui .form-control { background: #24160d; }
+body.snacktrack-ui .form-control:focus { border-color: var(--sn-line); box-shadow: 3px 3px 0 var(--sn-mustard); background: #fffaf0; }
+[data-theme="dark"] body.snacktrack-ui .form-control:focus { background: #24160d; }
+body.snacktrack-ui .frappe-control .control-label, body.snacktrack-ui .form-section .section-head {
+	font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; font-size: 10.5px; color: var(--sn-tomato);
+}
+[data-theme="dark"] body.snacktrack-ui .frappe-control .control-label, [data-theme="dark"] body.snacktrack-ui .form-section .section-head { color: var(--sn-mustard); }
+
+/* ---- cards and sections: ticket style ---- */
+body.snacktrack-ui .form-layout .form-section, body.snacktrack-ui .form-layout .form-dashboard-section, body.snacktrack-ui .frappe-card, body.snacktrack-ui .widget {
+	background: var(--sn-card); border: 1.5px solid var(--sn-line); border-radius: var(--sn-radius); box-shadow: var(--sn-hard);
+}
+body.snacktrack-ui .form-layout .form-section.card-section { padding: 16px 20px; }
+body.snacktrack-ui .grid-heading-row, body.snacktrack-ui .list-row-head { background: var(--sn-mustard); color: #2b1a0e; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; font-size: 10.5px; border-radius: 4px; }
+body.snacktrack-ui .list-row-container { border-bottom: 1px dashed var(--sn-soft); }
+body.snacktrack-ui .list-row:hover { background: var(--sn-hover); box-shadow: inset 4px 0 0 var(--sn-tomato); }
+body.snacktrack-ui .list-count, body.snacktrack-ui .level-item.list-count { font-weight: 800; color: var(--sn-tomato); }
+
+/* ---- status stamps ---- */
+body.snacktrack-ui .indicator-pill, body.snacktrack-ui .indicator-pill-right, body.snacktrack-ui .indicator-pill-no-indicator {
+	border-radius: 3px; border: 1.5px solid currentColor; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: 10px; padding: 2px 8px;
+}
+body.snacktrack-ui .indicator-pill.green, body.snacktrack-ui .indicator-pill-right.green { background: #e2efe0; color: #1f6b3a; }
+body.snacktrack-ui .indicator-pill.orange, body.snacktrack-ui .indicator-pill-right.orange { background: #fbe3b0; color: #8a4b00; }
+body.snacktrack-ui .indicator-pill.red, body.snacktrack-ui .indicator-pill-right.red { background: #f7d4cb; color: #a53621; }
+body.snacktrack-ui .indicator-pill.blue, body.snacktrack-ui .indicator-pill-right.blue { background: #d5e8e4; color: #1f5f56; }
+body.snacktrack-ui .indicator-pill.gray, body.snacktrack-ui .indicator-pill-right.gray { background: var(--sn-card-2); color: #6b4d33; }
+[data-theme="dark"] body.snacktrack-ui .indicator-pill { background: #3a2517 !important; }
+
+/* ---- list toolbar controls ---- */
+body.snacktrack-ui .standard-filter-section .form-control, body.snacktrack-ui .filter-selector .btn, body.snacktrack-ui .sort-selector .btn { border-radius: var(--sn-radius); }
+body.snacktrack-ui .page-head .page-actions { gap: 8px; align-items: center; }
+
+/* ---- form side panel ---- */
+body.snacktrack-ui .form-sidebar .sidebar-meta-details { background: var(--sn-card-2); border: 2px dashed var(--sn-line); border-radius: var(--sn-radius); padding: 14px; }
+body.snacktrack-ui .form-sidebar .form-title-text .bold { font-family: var(--sn-display); color: var(--sn-tomato); font-size: 16px; }
+body.snacktrack-ui .form-sidebar .sidebar-label, body.snacktrack-ui .form-sidebar .sidebar-section-title { font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; font-size: 10.5px; color: var(--sn-tomato); }
+
+/* ---- left navigation ---- */
+body.snacktrack-ui .body-sidebar { background: var(--sn-card-2); border-right: 1.5px solid var(--sn-line); }
+body.snacktrack-ui .body-sidebar .sidebar-header { background: var(--sn-card); border: 1.5px solid var(--sn-line); border-radius: var(--sn-radius); box-shadow: 2px 2px 0 var(--sn-line); margin: 8px; padding: 8px 10px; }
+body.snacktrack-ui .body-sidebar .header-title { font-family: var(--sn-display); font-weight: 600; color: var(--sn-ink); }
+body.snacktrack-ui .body-sidebar .standard-items-band .item-anchor, body.snacktrack-ui .body-sidebar .standard-sidebar-item .item-anchor {
+	border-radius: var(--sn-radius); font-weight: 700; color: var(--sn-ink); border: 1.5px solid transparent; transition: background 0.12s, transform 0.12s;
+}
+body.snacktrack-ui .body-sidebar .standard-items-band .item-anchor:hover, body.snacktrack-ui .body-sidebar .standard-sidebar-item .item-anchor:hover { background: var(--sn-hover); border-color: var(--sn-soft); }
+body.snacktrack-ui .body-sidebar .active-sidebar .item-anchor, body.snacktrack-ui .body-sidebar .standard-sidebar-item.active-sidebar .item-anchor {
+	background: var(--sn-mustard); color: #2b1a0e; border-color: var(--sn-line); box-shadow: 2px 2px 0 var(--sn-line);
+}
+body.snacktrack-ui .body-sidebar .sidebar-user-button { background: var(--sn-card); border: 1.5px solid var(--sn-line); border-radius: var(--sn-radius); padding: 6px 8px; }
+
+/* ---- workspace: striped awning hero, tickets, retro numbers ---- */
+body.snacktrack-ui .st-hero {
+	display: block; position: relative; padding: 26px 28px 34px; border: 1.5px solid var(--sn-line); border-radius: var(--sn-radius);
+	background: var(--sn-mustard); color: #2b1a0e !important; font-family: var(--sn-display); font-size: 28px; font-weight: 600;
+	box-shadow: var(--sn-hard-lg); overflow: hidden;
+}
+body.snacktrack-ui .st-hero b { font-weight: 600; }
+body.snacktrack-ui .st-hero::after {
+	content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; border-top: 1.5px solid var(--sn-line);
+	background: repeating-linear-gradient(90deg, var(--sn-tomato) 0 22px, var(--sn-card) 22px 44px, var(--sn-teal) 44px 66px, var(--sn-card) 66px 88px);
+}
+body.snacktrack-ui .st-section {
+	display: inline-block; font-family: var(--sn-display); font-weight: 600; font-size: 19px; color: var(--sn-ink);
+	padding: 0 4px; background: linear-gradient(transparent 62%, rgba(227, 165, 43, 0.55) 62%);
+}
+body.snacktrack-ui .widget.shortcut-widget-box { cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease; background: var(--sn-card); }
+body.snacktrack-ui .widget.shortcut-widget-box:hover { transform: translate(-2px, -2px); box-shadow: var(--sn-hard-lg); background: var(--sn-hover); }
+body.snacktrack-ui .widget.shortcut-widget-box:active { transform: translate(2px, 2px); box-shadow: none; }
+body.snacktrack-ui .widget.shortcut-widget-box .widget-title { font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; color: var(--sn-ink); }
+body.snacktrack-ui .widget.number-widget-box { border-style: solid; background: var(--sn-card); }
+body.snacktrack-ui .widget.number-widget-box .widget-title, body.snacktrack-ui .widget.number-widget-box .widget-head .widget-label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 10.5px; font-weight: 800; color: var(--sn-tomato); }
+body.snacktrack-ui .widget.number-widget-box .number { font-family: var(--sn-display); font-weight: 600; font-size: 34px; color: var(--sn-ink) !important; }
+body.snacktrack-ui .widget.number-widget-box::after { content: ""; display: block; margin: 8px 12px 0; border-top: 2px dashed var(--sn-soft); }
+body.snacktrack-ui .widget.number-widget-box:hover { transform: translate(-2px, -2px); box-shadow: var(--sn-hard-lg); }
+body.snacktrack-ui .widget.dashboard-widget-box .widget-title, body.snacktrack-ui .widget.quick-list-widget-box .widget-title { font-family: var(--sn-display); font-weight: 600; color: var(--sn-ink); }
+body.snacktrack-ui .widget.quick-list-widget-box .quick-list-item { border-bottom: 1px dashed var(--sn-soft); border-radius: 0; }
+body.snacktrack-ui .widget.quick-list-widget-box .quick-list-item:hover { background: var(--sn-hover); }
+
+@media (max-width: 767px) { body.snacktrack-ui .st-hero { font-size: 21px; padding: 18px 18px 26px; } }
+@media (prefers-reduced-motion: reduce) { body.snacktrack-ui .btn, body.snacktrack-ui .es-button, body.snacktrack-ui .widget { transition: none !important; transform: none !important; } }
+
+/* ---- active sidebar item: icon in bright green so it stays visible on the mustard row ---- */
+body.snacktrack-ui .body-sidebar .active-sidebar .item-anchor .sidebar-item-icon,
+body.snacktrack-ui .body-sidebar .active-sidebar .item-anchor .sidebar-item-icon svg,
+body.snacktrack-ui .body-sidebar .active-sidebar .item-anchor .icon {
+	color: #2f7d73; stroke: #2f7d73; --icon-stroke: #2f7d73;
+}

@@ -5,6 +5,16 @@ frappe.ui.form.on("SnackTrack Settings", {
 	refresh(frm) {
 		frm.dashboard.clear_headline();
 
+		if (!frm.is_new() && frm.doc.notification_recipients) {
+			frm.add_custom_button(__("Send Test Email"), () => {
+				frappe
+					.call({
+						method: "snack_track.snacktrack.doctype.snacktrack_settings.snacktrack_settings.send_test_email",
+					})
+					.then((r) => frappe.show_alert({ message: __("Test email sent to {0} address(es)", [r.message]), indicator: "green" }));
+			});
+		}
+
 		if (!frm.doc.monthly_budget) {
 			return;
 		}

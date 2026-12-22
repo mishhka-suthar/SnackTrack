@@ -6,7 +6,13 @@
  "field_order": [
   "monthly_budget",
   "default_supplier",
-  "allowed_item_group"
+  "allowed_item_group",
+  "allow_multiple_logs",
+  "lock_after_days",
+  "buying_price_list",
+  "notification_recipients",
+  "quick_add_section",
+  "quick_add_items"
  ],
  "fields": [
   {
@@ -25,12 +31,52 @@
    "fieldtype": "Link",
    "label": "Allowed Item Group",
    "options": "Item Group"
+  },
+  {
+   "fieldname": "allow_multiple_logs",
+   "fieldtype": "Check",
+   "label": "Allow Multiple Logs per Supplier per Day",
+   "description": "Off: one log per supplier per day. On: several orders (e.g. morning and afternoon) are allowed."
+  },
+  {
+   "fieldname": "lock_after_days",
+   "fieldtype": "Int",
+   "label": "Lock Logs After (Days)",
+   "default": "0",
+   "non_negative": 1,
+   "description": "Logs older than this many days can only be edited by a SnackTrack Manager. 0 = never lock."
+  },
+  {
+   "fieldname": "buying_price_list",
+   "fieldtype": "Link",
+   "label": "Buying Price List",
+   "options": "Price List",
+   "default": "Standard Buying",
+   "description": "Item Price list used to auto-fill rates."
+  },
+  {
+   "fieldname": "notification_recipients",
+   "fieldtype": "Small Text",
+   "label": "Notification Recipients",
+   "description": "Email addresses (comma or new line separated) for the daily reminder and weekly summary. Leave empty to turn these emails off."
+  },
+  {
+   "fieldname": "quick_add_section",
+   "fieldtype": "Section Break",
+   "label": "Quick Add Buttons"
+  },
+  {
+   "fieldname": "quick_add_items",
+   "fieldtype": "Table",
+   "label": "Quick Add Items",
+   "options": "SnackTrack Quick Add Item",
+   "description": "Buttons shown above the item table on a Daily Refreshment Log."
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-07-02 00:00:00.000000",
+ "modified": "2026-12-22 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "SnackTrack",
  "name": "SnackTrack Settings",

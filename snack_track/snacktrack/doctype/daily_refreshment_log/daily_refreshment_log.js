@@ -3,7 +3,6 @@
 
 const DAILY_REFRESHMENT_LOG_METHOD_PATH =
 	"snack_track.snacktrack.doctype.daily_refreshment_log.daily_refreshment_log";
-const QUICK_ADD_ITEMS = ["Tea", "Coffee", "Sandwich", "Water"];
 
 function calculate_totals(frm) {
 	let total_qty = 0;
@@ -51,8 +50,8 @@ function set_default_supplier(frm) {
 }
 
 function set_allowed_item_group(frm) {
-	frappe.db.get_single_value("SnackTrack Settings", "allowed_item_group").then((item_group) => {
-		frm.doc.__allowed_item_group = item_group;
+	frappe.call({ method: `${DAILY_REFRESHMENT_LOG_METHOD_PATH}.get_allowed_item_group` }).then((r) => {
+		frm.doc.__allowed_item_group = r.message;
 	});
 }
 
@@ -72,8 +71,11 @@ function set_item_filter(frm) {
 		return;
 	}
 
-	frappe.db.get_value("Supplier", frm.doc.supplier, "snacktrack_item_group").then((r) => {
-		frm.doc.__snacktrack_item_group = r.message && r.message.snacktrack_item_group;
+	frappe.call({
+		method: `${DAILY_REFRESHMENT_LOG_METHOD_PATH}.get_supplier_item_group`,
+		args: { supplier: frm.doc.supplier },
+	}).then((r) => {
+		frm.doc.__snacktrack_item_group = r.message;
 	});
 }
 
@@ -137,12 +139,11 @@ function setup_quick_add_buttons(frm) {
 	if (frm.doc.docstatus !== 0) {
 		return;
 	}
-	QUICK_ADD_ITEMS.forEach((keyword) => {
-		frm.fields_dict.items.grid.add_custom_button(
-			__(keyword),
-			() => add_quick_category(frm, keyword),
-			"top"
-		);
+	const grid = frm.fields_dict.items.grid;
+	frappe.call({ method: `${DAILY_REFRESHMENT_LOG_METHOD_PATH}.get_quick_add_items` }).then((r) => {
+		(r.message || []).forEach((entry) => {
+			grid.add_custom_button(__(entry.label), () => add_quick_category(frm, entry.keyword), "top");
+		});
 	});
 }
 

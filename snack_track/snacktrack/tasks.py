@@ -1,32 +1,66 @@
 import frappe
 from frappe import _
-from frappe.utils import add_days, format_date, getdate, nowdate
+from frappe.utils import add_days, escape_html, format_date, fmt_money, getdate, nowdate, validate_email_address
 
-SNACKTRACK_NOTIFICATION_RECIPIENTS = [
-	"mishka.suthar@uvtechglobal.com",
-	"hiral.suthar@uvtechglobal.com",
-	"urvish.suthar@uvtechglobal.com",
-]
+def get_notification_recipients(raw=None):
+	if raw is None:
+		raw = frappe.db.get_single_value("SnackTrack Settings", "notification_recipients") or ""
+	return [e.strip() for e in raw.replace("\n", ",").split(",") if e.strip()]
+
+
+def get_invalid_recipients(raw=None):
+	return [e for e in get_notification_recipients(raw) if not validate_email_address(e)]
+
+
+def _currency():
+	company = frappe.defaults.get_global_default("company")
+	return frappe.get_cached_value("Company", company, "default_currency") if company else None
+
+
+def _is_holiday(date):
+	company = frappe.defaults.get_global_default("company")
+	holiday_list = frappe.get_cached_value("Company", company, "default_holiday_list") if company else None
+	if not holiday_list:
+		return False
+	from erpnext.setup.doctype.holiday_list.holiday_list import is_holiday
+
+	return bool(is_holiday(holiday_list, date))
+
+
+def _send(**kwargs):
+	try:
+		frappe.sendmail(**kwargs)
+	except Exception:
+		frappe.log_error(title="SnackTrack email failed")
 
 
 def send_missing_log_reminder():
+	recipients = get_notification_recipients()
+	if not recipients:
+		return
+
 	today = nowdate()
+	if _is_holiday(today):
+		return
+
+	supplier = frappe.db.get_single_value("SnackTrack Settings", "default_supplier")
 	exists = frappe.db.sql(
 		"""
 		select name
 		from `tabDaily Refreshment Log`
 		where date = %(today)s
+			and (%(supplier)s = '' or supplier = %(supplier)s)
 		limit 1
 		""",
-		{"today": today},
+		{"today": today, "supplier": supplier or ""},
 		as_dict=1,
 	)
 
 	if exists:
 		return
 
-	frappe.sendmail(
-		recipients=SNACKTRACK_NOTIFICATION_RECIPIENTS,
+	_send(
+		recipients=[e for e in recipients if validate_email_address(e)],
 		subject=_("No Daily Refreshment Log recorded for {0}").format(format_date(today)),
 		message=_(
 			"No Daily Refreshment Log has been created for {0} yet. Please log today's order or "
@@ -36,6 +70,10 @@ def send_missing_log_reminder():
 
 
 def send_weekly_summary():
+	recipients = get_notification_recipients()
+	if not recipients:
+		return
+
 	today = getdate()
 	week_start = add_days(today, -7)
 	week_end = add_days(today, -1)
@@ -69,20 +107,20 @@ def send_weekly_summary():
 			as_dict=1,
 		)
 
-	items_html = "".join(f"<li>{row.item} ({row.total_qty})</li>" for row in top_items) or "<li>No items ordered</li>"
+	items_html = "".join(f"<li>{escape_html(row.item)} ({row.total_qty})</li>" for row in top_items) or "<li>No items ordered</li>"
 
 	message = f"""
 		<p>{_("Weekly SnackTrack summary for")} {format_date(week_start)} - {format_date(week_end)}:</p>
 		<ul>
-			<li>{_("Total Spend")}: {frappe.utils.fmt_money(total_spend)}</li>
+			<li>{_("Total Spend")}: {fmt_money(total_spend, currency=_currency())}</li>
 			<li>{_("Number of Logs")}: {total_logs}</li>
 		</ul>
 		<p>{_("Top Items")}:</p>
 		<ul>{items_html}</ul>
 	"""
 
-	frappe.sendmail(
-		recipients=SNACKTRACK_NOTIFICATION_RECIPIENTS,
+	_send(
+		recipients=[e for e in recipients if validate_email_address(e)],
 		subject=_("SnackTrack Weekly Summary: {0} - {1}").format(
 			format_date(week_start), format_date(week_end)
 		),

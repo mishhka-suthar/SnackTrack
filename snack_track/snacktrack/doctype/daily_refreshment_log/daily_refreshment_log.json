@@ -92,7 +92,7 @@
   },
   {
    "fieldname": "total_qty",
-   "fieldtype": "Int",
+   "fieldtype": "Float",
    "label": "Total Qty",
    "read_only": 1
   },

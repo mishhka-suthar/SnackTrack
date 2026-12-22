@@ -1,7 +1,7 @@
 [project]
 name = "snack_track"
 authors = [
-    { name = "Mishhka", email = "mishka.suthar25@gmail.com"}
+    { name = "Mishhka", email = "support@uvtechglobal.com"}
 ]
 description = "Manage office pantry, tea, coffee and refreshment expenses"
 requires-python = ">=3.14"

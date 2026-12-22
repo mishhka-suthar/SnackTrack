@@ -1,7 +1,16 @@
 {
  "app": "snack_track",
- "charts": [],
- "content": "[{\"id\":\"lXHKKhbi-F\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Quick Actions</b></span>\",\"col\":12}},{\"id\":\"Nv8R0s5X7b\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"New Daily Log\",\"col\":3}},{\"id\":\"B6IfKBZpWL\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Daily Refreshment Report\",\"col\":4}},{\"id\":\"D_hxyqiH4O\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Snacktrack Settings\",\"col\":4}},{\"id\":\"LRk_PUoWyG\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"4ZHFHGC6Jw\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>This Month</b></span>\",\"col\":12}},{\"id\":\"7YsvVgc93y\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"This Month Spend\",\"col\":4}},{\"id\":\"NYiATjGu34\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Logs This Week\",\"col\":4}},{\"id\":\"VR6c_pYz1r\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"--dYf7WONZ\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Recent Logs</b></span>\",\"col\":12}},{\"id\":\"EdaXk_qTlr\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"Daily Refreshment Log\",\"col\":12}}]",
+ "charts": [
+  {
+   "chart_name": "Daily Spend",
+   "label": "Daily Spend"
+  },
+  {
+   "chart_name": "Spend by Supplier",
+   "label": "Spend by Supplier"
+  }
+ ],
+ "content": "[{\"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h3 st-hero\\\"><b>Pantry &amp; refreshments, tracked.</b></span>\", \"col\": 12}, \"id\": \"fjjcJOMSwi\"}, {\"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4 st-section\\\"><b>Quick Actions</b></span>\", \"col\": 12}, \"id\": \"NRWuxd9TEK\"}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"New Daily Log\", \"col\": 3}, \"id\": \"dw4GZ4II9b\"}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Order Templates\", \"col\": 3}, \"id\": \"JrVl1M0N2E\"}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Daily Refreshment Report\", \"col\": 3}, \"id\": \"bdq7goflnq\"}, {\"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"SnackTrack Settings\", \"col\": 3}, \"id\": \"6Gf97FrxGa\"}, {\"type\": \"spacer\", \"data\": {\"col\": 12}, \"id\": \"AQJjdMtebP\"}, {\"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4 st-section\\\"><b>This Month</b></span>\", \"col\": 12}, \"id\": \"iSZsacYQhF\"}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"This Month Spend\", \"col\": 4}, \"id\": \"bzoP7jb7oh\"}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Logs This Week\", \"col\": 4}, \"id\": \"e27EwoBrou\"}, {\"type\": \"number_card\", \"data\": {\"number_card_name\": \"Logs Today\", \"col\": 4}, \"id\": \"sbtJRR1QoR\"}, {\"type\": \"spacer\", \"data\": {\"col\": 12}, \"id\": \"HsWvviAr71\"}, {\"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4 st-section\\\"><b>Trends</b></span>\", \"col\": 12}, \"id\": \"hYznNI1id8\"}, {\"type\": \"chart\", \"data\": {\"chart_name\": \"Daily Spend\", \"col\": 8}, \"id\": \"e9jwABqMLq\"}, {\"type\": \"chart\", \"data\": {\"chart_name\": \"Spend by Supplier\", \"col\": 4}, \"id\": \"wmW2F2GD66\"}, {\"type\": \"spacer\", \"data\": {\"col\": 12}, \"id\": \"YnIjr93hji\"}, {\"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4 st-section\\\"><b>Recent Logs</b></span>\", \"col\": 12}, \"id\": \"ZYvlwZk6aH\"}, {\"type\": \"quick_list\", \"data\": {\"quick_list_name\": \"Daily Refreshment Log\", \"col\": 12}, \"id\": \"sVuWAu9FmJ\"}]",
  "creation": "2026-07-02 16:10:52.181116",
  "custom_blocks": [],
  "docstatus": 0,
@@ -13,7 +22,7 @@
  "is_hidden": 0,
  "label": "SnackTrack",
  "links": [],
- "modified": "2026-07-22 17:33:06.180325",
+ "modified": "2026-12-22 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "SnackTrack",
  "name": "SnackTrack",
@@ -25,6 +34,10 @@
   {
    "label": "Logs This Week",
    "number_card_name": "Logs This Week"
+  },
+  {
+   "label": "Logs Today",
+   "number_card_name": "Logs Today"
   }
  ],
  "owner": "Administrator",
@@ -41,14 +54,21 @@
  "sequence_id": 1.0,
  "shortcuts": [
   {
-   "color": "Grey",
+   "color": "Orange",
    "doc_view": "List",
-   "label": "Snacktrack Settings",
+   "label": "SnackTrack Settings",
    "link_to": "SnackTrack Settings",
    "type": "DocType"
   },
   {
-   "color": "Yellow",
+   "color": "Green",
+   "doc_view": "List",
+   "label": "Order Templates",
+   "link_to": "Refreshment Order Template",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
    "doc_view": "New",
    "label": "New Daily Log",
    "link_to": "Daily Refreshment Log",

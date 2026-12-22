@@ -1,2 +1,12 @@
 __pycache__/
 *.pyc
+*.pyo
+*.log
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
+node_modules/
+.vscode/
+.idea/
+.claude/
+snack_track/public/dist/

@@ -13,38 +13,62 @@ SnackTrack helps teams track and manage shared office refreshment spending—thi
 
 ## Features
 
-- **Daily Refreshment Log** — records date, supplier, contact, order-placer, and a line-item table of ordered items with auto-calculated amounts and totals.
-- **Roles** — `SnackTrack User` (own logs only), `SnackTrack Manager` (full access), `SnackTrack Viewer` (read-only reports).
-- **Validations** — blocks duplicate logs for the same supplier/date, warns on zero-amount rows, filters items by the supplier's linked item group, and defaults new rows to qty 1.
-- **SnackTrack Workspace** — shortcuts to create a log or open the report, number cards for this month's spend and this week's log count, and a recent logs quick list.
-- **Print Format** — a clean layout for sending monthly reconciliations to the supplier.
-- **Quick Add & Copy Previous Day** — one-click buttons to add common items (Tea, Coffee, Biscuits, Water) with auto-fetched Standard Buying rates, or copy the previous day's order for the same supplier.
-- **Refreshment Order Templates** — reusable per-supplier item sets that can be applied to a log in one click.
-- **Reports** — Daily Refreshment Summary, Item-wise Consumption, Top 10 Items, and Monthly Trend (spend over time).
-- **Calendar view** on Daily Refreshment Log to spot missing days.
-- **SnackTrack Settings** — single doctype for monthly budget, default supplier, and allowed item group, with a budget-used-vs-remaining indicator.
+- **Daily Refreshment Log**: date, supplier, contact, order-placer and a table of ordered items with automatic amounts and totals. The `ST-` series numbers logs as `ST-00001`.
+- **Validations**: blocks a second log for the same supplier and date, warns on zero-amount rows, and limits items to the allowed Item Group (and to the supplier's own item group, when set).
+- **Quick Add buttons**: one-click buttons above the item table, configured in SnackTrack Settings (see below). Rates come from the buying price list set in Settings.
+- **Copy Previous Day** and **Refreshment Order Templates**: repeat the last order, or apply a reusable per-supplier item set.
+- **Reports**: Daily Refreshment Summary, Item-wise Consumption, Top 10 Items and Monthly Trend.
+- **Calendar view** to spot missing days, **number cards** and a workspace with its own sidebar.
+- **Print format** for monthly reconciliations with the supplier.
+- **Email reminders** (optional): a weekday 4 pm reminder when no log exists for today, and a Monday 9 am weekly summary.
 
 ## Requirements
 
 - [Frappe Bench](https://github.com/frappe/bench)
 - Frappe v16 (`version-16` branch)
-- Python 3.14+
+- [ERPNext](https://github.com/frappe/erpnext) v16. SnackTrack uses its Supplier, Item and Item Price records, and installs it first if it is on the bench.
+- Python 3.14 or newer (the version Frappe v16 requires)
 
 ## Installation
 
-Install the app on an existing bench:
-
 ```bash
 cd $PATH_TO_YOUR_BENCH
-bench get-app https://github.com/mishhka-suthar/snack_track --branch version-16
+bench get-app erpnext --branch version-16        # skip if already on the bench
+bench get-app https://github.com/mishhka-suthar/SnackTrack.git --branch version-16
 bench --site your-site.local install-app snack_track
 ```
 
-To install on all sites on the bench:
+Installing creates the three roles, a "SnackTrack Item Group" field on Supplier, and default settings. If ERPNext is missing from the bench, the install stops with a message telling you so.
+
+## First-time setup
+
+1. Open **SnackTrack Settings** and set:
+   - **Monthly Budget**: shows a used/remaining banner on the Settings form.
+   - **Default Supplier** and **Allowed Item Group** (optional).
+   - **Buying Price List**: the Item Price list used to fill rates. Defaults to `Standard Buying` when that list exists.
+   - **Quick Add Items**: button labels with a search keyword. Starts with Tea, Coffee, Sandwich and Water. An empty table shows no buttons.
+   - **Notification Recipients**: emails for the reminder and weekly summary, separated by commas or new lines. Leave empty to turn both emails off. Use **Send Test Email** to check delivery.
+2. Add users to the roles below.
+3. For emails, set up an **Email Account** (outgoing) in Frappe and make sure the scheduler is running (`bench enable-scheduler`).
+
+## Roles
+
+| Role | Daily Refreshment Log | Order Templates | Settings | Reports |
+|---|---|---|---|---|
+| SnackTrack User | read, write, create (own logs only) | read | none | yes |
+| SnackTrack Manager | full | full | read, write | yes |
+| SnackTrack Viewer | read | none | none | yes |
+
+## Tests
 
 ```bash
-bench --site all install-app snack_track
+bench --site your-site.local console
+>>> import unittest
+>>> import snack_track.snacktrack.doctype.daily_refreshment_log.test_daily_refreshment_log as t
+>>> unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromModule(t))
 ```
+
+The tests create their own data and roll it back, so they are safe on a live site.
 
 ## Development
 

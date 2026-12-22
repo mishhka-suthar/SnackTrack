@@ -2,11 +2,11 @@ app_name = "snack_track"
 app_title = "SnackTrack"
 app_publisher = "Mishhka"
 app_description = "Manage office pantry, tea, coffee and refreshment expenses"
-app_email = "mishka.suthar25@gmail.com"
+app_email = "support@uvtechglobal.com"
 app_license = "mit"
 app_icon = "octicon octicon-package"
 app_color = "#FF9818"
-app_logo_url = "/assets/snack_track/images/snacktrack-logo.png"
+app_logo_url = "/assets/snack_track/images/snacktrack-logo-retro.png"
 # Fixtures
 # ------------------
 
@@ -28,13 +28,16 @@ fixtures = [
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["erpnext"]
+
+before_install = "snack_track.install.before_install"
+after_install = "snack_track.install.after_install"
 
 # Each item in the list will be shown as an app in the apps page
 add_to_apps_screen = [
 	{
 		"name": "snack_track",
-		"logo": "/assets/snack_track/images/snacktrack-logo.png",
+		"logo": "/assets/snack_track/images/snacktrack-logo-retro.png",
 		"title": "SnackTrack",
 		"route": "/app/snacktrack",
 	}
@@ -44,8 +47,8 @@ add_to_apps_screen = [
 # ------------------
 
 # include js, css files in header of desk.html
-app_include_css = "/assets/snack_track/css/snacktrack.css"
-# app_include_js = "/assets/snack_track/js/snack_track.js"
+app_include_css = ["/assets/snack_track/css/snacktrack.css", "snacktrack.bundle.css"]
+app_include_js = "snacktrack.bundle.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/snack_track/css/snack_track.css"
