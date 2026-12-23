@@ -7,3 +7,4 @@
 snack_track.patches.setup_quick_add_and_sidebar
 snack_track.patches.move_customisations_into_app
 snack_track.patches.allow_supplier_and_employee_lookup
+snack_track.patches.backfill_item_name

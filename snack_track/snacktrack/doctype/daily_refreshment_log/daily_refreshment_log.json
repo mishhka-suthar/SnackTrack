@@ -41,7 +41,7 @@
    "fieldtype": "Select",
    "label": "Log Number",
    "no_copy": 1,
-   "options": "ST-",
+   "options": "ST-.#####",
    "reqd": 1,
    "in_list_view": 1
   },
@@ -113,7 +113,7 @@
  "index_web_pages_for_search": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-15 17:04:28.693046",
+ "modified": "2026-12-23 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "SnackTrack",
  "name": "Daily Refreshment Log",
