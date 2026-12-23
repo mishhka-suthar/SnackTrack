@@ -544,3 +544,24 @@ class TestLinkLookups(unittest.TestCase):
 		for doctype in ("Supplier", "Employee"):
 			self.assertTrue(search_link(doctype, "", page_length=5), doctype)
 			self.assertFalse(frappe.has_permission(doctype, "read"), doctype)
+
+
+class TestItemName(unittest.TestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+		self.supplier = make_supplier("ZZ Name Supplier").name
+		item = make_item("ZZ-MASALA")
+		frappe.db.set_value("Item", item.name, "item_name", "Tea - Masala")
+		self.item = item.name
+
+	def tearDown(self):
+		frappe.db.rollback()
+
+	def test_saving_fills_item_name(self):
+		log = make_log(self.supplier, [(self.item, 1, 10)])
+		self.assertEqual(log.items[0].item_name, "Tea - Masala")
+
+	def test_get_item_info_returns_name_and_rate(self):
+		info = drl.get_item_info(self.item)
+		self.assertEqual(info["item_name"], "Tea - Masala")
+		self.assertIn("rate", info)

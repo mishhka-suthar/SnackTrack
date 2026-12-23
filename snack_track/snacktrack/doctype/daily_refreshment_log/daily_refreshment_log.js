@@ -111,10 +111,12 @@ function add_quick_item(frm, item_code) {
 	show_stats(frm);
 
 	frappe.call({
-		method: `${DAILY_REFRESHMENT_LOG_METHOD_PATH}.get_standard_buying_rate`,
+		method: `${DAILY_REFRESHMENT_LOG_METHOD_PATH}.get_item_info`,
 		args: { item_code },
 	}).then((r) => {
-		frappe.model.set_value(row.doctype, row.name, "rate", r.message || 0);
+		const info = r.message || {};
+		frappe.model.set_value(row.doctype, row.name, "item_name", info.item_name || "");
+		frappe.model.set_value(row.doctype, row.name, "rate", info.rate || 0);
 		calculate_totals(frm);
 		show_stats(frm);
 	});
@@ -189,7 +191,7 @@ function setup_copy_previous_day_button(frm) {
 			}
 			frm.clear_table("items");
 			rows.forEach((row) => {
-				frm.add_child("items", { item: row.item, qty: row.qty, rate: row.rate });
+				frm.add_child("items", { item: row.item, item_name: row.item_name, qty: row.qty, rate: row.rate });
 			});
 			frm.refresh_field("items");
 			calculate_totals(frm);
@@ -230,7 +232,7 @@ function setup_apply_template_button(frm) {
 					const rows = r.message || [];
 					frm.clear_table("items");
 					rows.forEach((row) => {
-						frm.add_child("items", { item: row.item, qty: row.qty, rate: row.rate });
+						frm.add_child("items", { item: row.item, item_name: row.item_name, qty: row.qty, rate: row.rate });
 					});
 					frm.refresh_field("items");
 					calculate_totals(frm);
@@ -243,7 +245,21 @@ function setup_apply_template_button(frm) {
 	});
 }
 
+// Show the item's name, not its code, in the items table (display only; the stored value stays the code).
+function show_item_names_in_grid() {
+	const previous = frappe.form.link_formatters["Item"];
+	frappe.form.link_formatters["Item"] = function (value, doc, docfield) {
+		if (doc && doc.doctype === "Daily Refreshment Item" && doc.item_name) {
+			return frappe.utils.escape_html(doc.item_name);
+		}
+		return previous ? previous(value, doc, docfield) : value;
+	};
+}
+
 frappe.ui.form.on("Daily Refreshment Log", {
+	setup() {
+		show_item_names_in_grid();
+	},
 	onload(frm) {
 		set_default_supplier(frm);
 		set_allowed_item_group(frm);
@@ -282,10 +298,12 @@ frappe.ui.form.on("Daily Refreshment Item", {
 			return;
 		}
 		frappe.call({
-			method: `${DAILY_REFRESHMENT_LOG_METHOD_PATH}.get_standard_buying_rate`,
+			method: `${DAILY_REFRESHMENT_LOG_METHOD_PATH}.get_item_info`,
 			args: { item_code: row.item },
 		}).then((r) => {
-			frappe.model.set_value(cdt, cdn, "rate", r.message || 0);
+			const info = r.message || {};
+			frappe.model.set_value(cdt, cdn, "item_name", info.item_name || "");
+			frappe.model.set_value(cdt, cdn, "rate", info.rate || 0);
 			calculate_totals(frm);
 			show_stats(frm);
 		});

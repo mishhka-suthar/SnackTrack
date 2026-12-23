@@ -71,6 +71,7 @@ class DailyRefreshmentLog(Document):
 			if row.item in seen:
 				frappe.throw(_("Row #{0}: Item {1} is already listed. Increase its quantity instead.").format(row.idx, row.item))
 			seen.add(row.item)
+			row.item_name = frappe.db.get_value("Item", row.item, "item_name") or row.item
 
 	def calculate_totals(self):
 		total_qty = 0
@@ -170,10 +171,24 @@ def get_standard_buying_rate(item_code):
 	return _current_rate(item_code)
 
 
+@frappe.whitelist()
+def get_item_info(item_code):
+	"""Name and current buying rate for an item, used when a row's item is picked.
+
+	Done here rather than with fetch_from because fetch_from inside a grid hits a Frappe link-field bug.
+	"""
+	frappe.has_permission("Daily Refreshment Log", "read", throw=True)
+	return {
+		"item_name": frappe.db.get_value("Item", item_code, "item_name") or item_code,
+		"rate": _current_rate(item_code),
+	}
+
+
 def _current_rows(rows):
 	"""Use today's buying price for copied rows; keep the stored rate when none exists."""
 	for r in rows:
 		r["rate"] = _current_rate(r["item"]) or flt(r.get("rate"))
+		r["item_name"] = frappe.db.get_value("Item", r["item"], "item_name") or r["item"]
 	return rows
 
 

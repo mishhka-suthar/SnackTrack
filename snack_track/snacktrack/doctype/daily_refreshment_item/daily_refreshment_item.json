@@ -32,13 +32,11 @@
    "reqd": 1
   },
   {
-   "fetch_from": "item.item_name",
    "fieldname": "item_name",
    "fieldtype": "Data",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "label": "Item Name",
-   "read_only": 1,
-   "fetch_if_empty": 0
+   "read_only": 1
   },
   {
    "fieldname": "qty",
@@ -68,7 +66,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-12-23 12:00:00.000000",
+ "modified": "2026-12-23 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "SnackTrack",
  "name": "Daily Refreshment Item",
