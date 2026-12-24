@@ -195,3 +195,7 @@ body.snacktrack-ui .body-sidebar-container:not(.expanded) .body-sidebar .sidebar
 body.snacktrack-ui .body-sidebar-container:not(.expanded) .body-sidebar .sidebar-header .header-logo { margin: 0 auto; }
 body.snacktrack-ui .body-sidebar-container:not(.expanded) .body-sidebar .sidebar-header .header-title,
 body.snacktrack-ui .body-sidebar-container:not(.expanded) .body-sidebar .sidebar-header .dropdown-icon { display: none; }
+
+/* ---- Collapsed rail: the hidden title still left an 8px flex gap beside the logo, pulling it off-centre ---- */
+body.snacktrack-ui .body-sidebar-container:not(.expanded) .body-sidebar .sidebar-header { gap: 0; }
+body.snacktrack-ui .body-sidebar-container:not(.expanded) .body-sidebar .sidebar-header .title-container { display: none; }
