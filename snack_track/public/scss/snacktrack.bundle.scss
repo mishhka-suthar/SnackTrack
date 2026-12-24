@@ -187,3 +187,11 @@ body.snacktrack-ui .indicator-pill:empty,
 body.snacktrack-ui .indicator-pill-right:empty { display: none; }
 body.snacktrack-ui .indicator-pill-no-indicator { border: 0; padding: 0; }
 body.snacktrack-ui .body-sidebar-container:not(.expanded) .body-sidebar .sidebar-header .header-logo { flex: 0 0 32px; width: 32px; height: 32px; overflow: visible; }
+
+/* ---- Collapsed rail: centre the logo on the same axis as the item icons ---- */
+body.snacktrack-ui .body-sidebar-container:not(.expanded) .body-sidebar .sidebar-header {
+	width: var(--sidebar-collapsed-width, 48px); box-sizing: border-box; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; justify-content: center; align-items: center;
+}
+body.snacktrack-ui .body-sidebar-container:not(.expanded) .body-sidebar .sidebar-header .header-logo { margin: 0 auto; }
+body.snacktrack-ui .body-sidebar-container:not(.expanded) .body-sidebar .sidebar-header .header-title,
+body.snacktrack-ui .body-sidebar-container:not(.expanded) .body-sidebar .sidebar-header .dropdown-icon { display: none; }
