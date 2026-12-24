@@ -80,9 +80,9 @@ body.snacktrack-ui .dropdown-menu .dropdown-item { border-radius: 4px; font-weig
 body.snacktrack-ui .dropdown-menu .dropdown-item:hover { background: var(--sn-mustard); color: #2b1a0e; }
 
 /* ---- inputs ---- */
-body.snacktrack-ui .form-control, body.snacktrack-ui .input-with-feedback { background: #fffaf0; border: 1.5px solid var(--sn-soft); border-radius: var(--sn-radius); color: var(--sn-ink); }
+body.snacktrack-ui .form-control:not([type="checkbox"]):not([type="radio"]), body.snacktrack-ui .input-with-feedback:not([type="checkbox"]):not([type="radio"]) { background: #fffaf0; border: 1.5px solid var(--sn-soft); border-radius: var(--sn-radius); color: var(--sn-ink); }
 [data-theme="dark"] body.snacktrack-ui .form-control { background: #24160d; }
-body.snacktrack-ui .form-control:focus { border-color: var(--sn-line); box-shadow: 3px 3px 0 var(--sn-mustard); background: #fffaf0; }
+body.snacktrack-ui .form-control:not([type="checkbox"]):not([type="radio"]):focus { border-color: var(--sn-line); box-shadow: 3px 3px 0 var(--sn-mustard); background: #fffaf0; }
 [data-theme="dark"] body.snacktrack-ui .form-control:focus { background: #24160d; }
 body.snacktrack-ui .frappe-control .control-label, body.snacktrack-ui .form-section .section-head {
 	font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; font-size: 10.5px; color: var(--sn-tomato);
