@@ -175,10 +175,10 @@ body.snacktrack-ui .body-sidebar .active-sidebar .item-anchor .icon {
 
 /* ---- Collapsed sidebar: keep the header and user button inside the 48px rail ---- */
 body.snacktrack-ui .body-sidebar-container:not(.expanded) .body-sidebar .sidebar-header {
-	margin: 6px 0; padding: 2px; border: 0; box-shadow: none; background: transparent; display: flex; justify-content: center; overflow: hidden;
+	margin: 6px 0; padding: 4px 0; border: 0; box-shadow: none; background: transparent; display: flex; justify-content: center; overflow: visible; min-height: 40px;
 }
 body.snacktrack-ui .body-sidebar-container:not(.expanded) .body-sidebar .sidebar-user-button {
-	margin: 0 auto; padding: 2px; border: 0; box-shadow: none; background: transparent; width: 36px; overflow: hidden;
+	margin: 0 auto; padding: 2px; border: 0; box-shadow: none; background: transparent; width: 40px; overflow: visible;
 }
 
 /* ---- Empty status pill beside the breadcrumb: don't draw a bordered empty box ---- */
@@ -186,3 +186,4 @@ body.snacktrack-ui .indicator-pill-no-indicator:empty,
 body.snacktrack-ui .indicator-pill:empty,
 body.snacktrack-ui .indicator-pill-right:empty { display: none; }
 body.snacktrack-ui .indicator-pill-no-indicator { border: 0; padding: 0; }
+body.snacktrack-ui .body-sidebar-container:not(.expanded) .body-sidebar .sidebar-header .header-logo { flex: 0 0 32px; width: 32px; height: 32px; overflow: visible; }
