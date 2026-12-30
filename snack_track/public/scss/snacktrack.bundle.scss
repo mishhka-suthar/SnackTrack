@@ -161,6 +161,9 @@ body.snacktrack-ui .widget.quick-list-widget-box .quick-list-item { border-botto
 body.snacktrack-ui .widget.quick-list-widget-box .quick-list-item:hover { background: var(--sn-hover); }
 
 @media (max-width: 767px) { body.snacktrack-ui .st-hero { font-size: 21px; padding: 18px 18px 26px; } }
+/* Lifted cards each stack on their own, so raise the one whose menu is open above its neighbours. */
+body.snacktrack-ui .widget:hover, body.snacktrack-ui .widget:focus-within { position: relative; z-index: 5; }
+body.snacktrack-ui .widget:has(.dropdown-menu.show) { position: relative; z-index: 6; }
 @media (prefers-reduced-motion: reduce) { body.snacktrack-ui .btn, body.snacktrack-ui .es-button, body.snacktrack-ui .widget { transition: none !important; transform: none !important; } }
 
 /* ---- SnackTrack sidebar icon (replaces the old orange rule, which was invisible on the mustard active row) ---- */
